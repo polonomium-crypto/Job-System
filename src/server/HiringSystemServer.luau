@@ -17,7 +17,7 @@ local moduleFolder = sharedFolder.Modules
 local modules = script.Parent.Modules
 local JobRegistry = require(modules:WaitForChild("JobRegistry"))
 local Remotes = require(ReplicatedStorage.Shared.Modules:WaitForChild("Remotes"))
-local DataModule = require(script.Parent.Modules.DataModule)
+local DataManager = require(script.Parent.Modules.DataManager)
 
 -- [General Variables] -----------------------------------------------------------------
 local hSysServer = {}
@@ -97,20 +97,6 @@ local function initJobs(plr: Player)
 	return publicClientData
 end
 
-local function initPlayerData(player)
-	-- Must be named "leaderstats" in all lowercase
-	local leaderstats = Instance.new("Folder")
-	leaderstats.Name = "leaderstats"
-	leaderstats.Parent = player
-	local balance = Instance.new("IntValue")
-	balance.Name = "Balance"
-
-	local data = DataModule.getPlayerData(player)
-
-	balance.Value = data
-	balance.Parent = leaderstats
-end
-
 -- Initializing
 function hSysServer.init()
 	-- Loading in all the job using job registry module
@@ -129,25 +115,22 @@ function hSysServer.init()
 
 	-- Inilize when player joins
 	for _, plr:Player in Players:GetChildren() do
-		initPlayerData(plr)
 		local publicClientData = initJobs(plr)		-- Initializing jobs for plr and returning client side data to send over
 		Remotes.SendJobList:FireClient(plr, publicClientData)
 	end
 
 	Players.PlayerAdded:Connect(function(plr)
-		initPlayerData(plr)
 		local publicClientData = initJobs(plr)		-- Initializing jobs for plr and returning client side data to send over
 		Remotes.SendJobList:FireClient(plr, publicClientData)
 	end)
 
 	-- Handing player leaving
-	Players.PlayerRemoving:Connect(function(player)
-		local leaderstats = player:FindFirstChild("leaderstats")
-		if leaderstats then
-			local cashValue = leaderstats.Balance.Value
-			DataModule.savePlayerData(player, cashValue)
-		end
-	end)
+	-- Players.PlayerRemoving:Connect(function(player)
+	-- 	local leaderstats = player:FindFirstChild("leaderstats")
+	-- 	if leaderstats then
+	-- 		local cashValue = leaderstats.Balance.Value
+	-- 	end
+	-- end)
 end
 
 -- Client tells server that they want to take a job.
@@ -225,7 +208,7 @@ Remotes.RequestCompleteJob.OnServerEvent:Connect(function(player)
 
 	if success then
 		--payPlayer(player,active.pay)
-		DataModule.addMoney(player, paymentAmount)
+		DataManager.AddMoney(player, paymentAmount)
 
 		local newJobPublic = createNewRandJob(player)			-- Creating a new job and putting them into plrData table
 

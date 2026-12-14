@@ -11,9 +11,6 @@ local Lawns = workspace.JobSystemInstances.LawnMowingFolder.Lawns
 --Events
 --local TerrainCheckerEvent = ReplicatedStorage.Events.LawnMowerEvents.TerrainCheckerEvent
 
--- Modules
-local DataManager = require(ServerScriptService.Server.Modules.DataModule)
-
 -- [General variables] ------------------------------------------------------------------------
 local GrassCounter = 0
 local GroundCounter = 0
